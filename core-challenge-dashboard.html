@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORE120 — Challenge Dashboard</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --accent: #e8ff47;
+  --accent2: #47ffb8;
+  --accent3: #ff4762;
+  --accent4: #8b6fff;
+  --text: #f0f0f8;
+  --muted: #6b6b8a;
+  --card-r: 14px;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background texture ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(139,111,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(232,255,71,0.06) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 2px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.logo-sub {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 3px;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 3px;
+  padding: 12px 8px 6px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav .nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sidebar-nav .nav-link i { width: 18px; font-size: 0.85rem; }
+
+.sidebar-nav .nav-link:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.sidebar-nav .nav-link.active {
+  background: rgba(232,255,71,0.1);
+  color: var(--accent);
+  border-left: 3px solid var(--accent);
+}
+
+.sidebar-bottom {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.challenge-ring-mini {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.ring-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.ring-circle {
+  width: 64px; height: 64px;
+  margin: 0 auto 6px;
+  position: relative;
+}
+
+.ring-circle svg { transform: rotate(-90deg); }
+
+.ring-pct {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+/* ── Mobile nav ── */
+.mobile-header {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 200;
+  align-items: center;
+  padding: 0 16px;
+  justify-content: space-between;
+}
+
+.mobile-logo { font-family: var(--font-display); font-size: 1.6rem; color: var(--accent); }
+
+.mobile-menu-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text); width: 36px; height: 36px;
+  border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+}
+
+/* ── Main content ── */
+.main-content {
+  margin-left: 240px;
+  padding: 32px 28px;
+  position: relative; z-index: 1;
+  min-height: 100vh;
+}
+
+/* ── Page sections ── */
+.page-section { display: none; }
+.page-section.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Page header ── */
+.page-header { margin-bottom: 28px; }
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  letter-spacing: 2px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.page-title span { color: var(--accent); }
+
+.page-subtitle {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+}
+
+/* ── Stat cards ── */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent-color, var(--accent));
+}
+
+.stat-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: 14px;
+  background: rgba(232,255,71,0.1);
+  color: var(--accent);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  color: var(--text);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.stat-delta {
+  font-size: 0.75rem;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.delta-up { color: var(--accent2); }
+.delta-down { color: var(--accent3); }
+
+/* ── Cards ── */
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  overflow: hidden;
+}
+
+.dash-card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.dash-card-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dash-card-body { padding: 20px; }
+
+/* ── Progress bar ── */
+.prog-bar-wrap { margin-bottom: 14px; }
+.prog-label { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.prog-label span:first-child { font-size: 0.85rem; font-weight: 500; }
+.prog-label span:last-child { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+
+.prog-bar {
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.prog-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.prog-bar-fill::after {
+  content: '';
+  position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* ── Calendar grid ── */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px 0;
+  letter-spacing: 1px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.cal-day:hover { border-color: var(--accent); color: var(--accent); }
+.cal-day.completed { background: rgba(232,255,71,0.15); border-color: var(--accent); color: var(--accent); }
+.cal-day.missed { background: rgba(255,71,98,0.1); border-color: var(--accent3); color: var(--accent3); }
+.cal-day.today { border-color: var(--accent4); color: var(--accent4); }
+.cal-day.future { opacity: 0.3; cursor: default; }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+
+/* ── Exercise tracker ── */
+.exercise-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.exercise-item:last-child { border-bottom: none; }
+
+.ex-check {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-size: 0.8rem;
+}
+
+.ex-check.done { background: var(--accent); border-color: var(--accent); color: #000; }
+.ex-check:hover:not(.done) { border-color: var(--accent); }
+
+.ex-info { flex: 1; }
+.ex-name { font-size: 0.9rem; font-weight: 500; }
+.ex-meta { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+.ex-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  width: 56px;
+  text-align: center;
+}
+
+.ex-input:focus { outline: none; border-color: var(--accent); }
+
+/* ── Log button ── */
+.btn-accent {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-accent:hover { background: #d4eb30; transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Streak badge ── */
+.streak-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,165,0,0.12);
+  border: 1px solid rgba(255,165,0,0.3);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #ffa500;
+}
+
+/* ── Weekly chart ── */
+.bar-chart {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 100px;
+  padding-top: 8px;
+}
+
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--surface2);
+  transition: height 0.4s cubic-bezier(.4,0,.2,1), background 0.2s;
+  min-height: 4px;
+  cursor: pointer;
+}
+
+.bar.filled { background: var(--accent); }
+.bar.partial { background: var(--accent4); }
+.bar.today-bar { background: var(--accent2); }
+
+.bar-label { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); }
+
+/* ── History table ── */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table th {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table td {
+  padding: 12px;
+  font-size: 0.85rem;
+  border-bottom: 1px solid rgba(42,42,58,0.5);
+  vertical-align: middle;
+}
+
+.history-table tr:last-child td { border-bottom: none; }
+.history-table tr:hover td { background: var(--surface2); }
+
+.badge-done { background: rgba(232,255,71,0.1); color: var(--accent); }
+.badge-missed { background: rgba(255,71,98,0.1); color: var(--accent3); }
+.badge-partial { background: rgba(139,111,255,0.1); color: var(--accent4); }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+}
+
+/* ── Settings ── */
+.settings-group {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px 0;
+  margin-bottom: 16px;
+}
+
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-row:last-child { border-bottom: none; }
+
+.settings-label { font-size: 0.9rem; font-weight: 500; }
+.settings-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+/* ── Toggle ── */
+.toggle {
+  position: relative; width: 44px; height: 24px;
+}
+
+.toggle input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 2px; top: 2px;
+  background: var(--muted);
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.toggle input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(20px); background: #000; }
+
+/* ── Form ── */
+.form-control-dark {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.form-control-dark:focus { outline: none; border-color: var(--accent); }
+
+.form-label-dark {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* ── Modal ── */
+.modal-dark .modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  color: var(--text);
+}
+
+.modal-dark .modal-header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 24px 16px;
+}
+
+.modal-dark .modal-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+}
+
+.modal-dark .btn-close { filter: invert(1); }
+.modal-dark .modal-body { padding: 20px 24px; }
+.modal-dark .modal-footer { border-top: 1px solid var(--border); padding: 16px 24px; }
+
+/* ── Toast ── */
+.toast-container-custom {
+  position: fixed; bottom: 20px; right: 20px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.toast-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-width: 260px;
+  animation: slideIn 0.3s ease;
+  font-size: 0.88rem;
+}
+
+.toast-item.error { border-left-color: var(--accent3); }
+.toast-item.success { border-left-color: var(--accent2); }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 260px;
+  }
+
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .mobile-header { display: flex; }
+  .main-content { margin-left: 0; padding: 80px 16px 24px; }
+  .page-title { font-size: 2rem; }
+  .stat-value { font-size: 1.8rem; }
+  .calendar-grid { gap: 3px; }
+  .cal-day { font-size: 0.55rem; }
+  .bar-chart { height: 80px; }
+  .history-table th, .history-table td { padding: 8px; font-size: 0.78rem; }
+}
+
+/* ── Misc ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--muted);
+  font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 1px;
+}
+
+.empty-state i { font-size: 2rem; margin-bottom: 12px; opacity: 0.4; display: block; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.scrollable { overflow-y: auto; max-height: 380px; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<!-- ── Mobile header ── -->
+<header class="mobile-header">
+  <span class="mobile-logo">CORE120</span>
+  <button class="mobile-menu-btn" onclick="toggleSidebar()">
+    <i class="fas fa-bars"></i>
+  </button>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">CORE120</div>
+    <div class="logo-sub">CHALLENGE TRACKER</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">OVERVIEW</div>
+    <a class="nav-link active" onclick="showPage('dashboard')">
+      <i class="fas fa-grip-vertical"></i> Dashboard
+    </a>
+    <a class="nav-link" onclick="showPage('log')">
+      <i class="fas fa-plus-circle"></i> Log Today
+    </a>
+
+    <div class="nav-section-label">DATA</div>
+    <a class="nav-link" onclick="showPage('calendar')">
+      <i class="fas fa-calendar-alt"></i> Calendar
+    </a>
+    <a class="nav-link" onclick="showPage('history')">
+      <i class="fas fa-clock-rotate-left"></i> History
+    </a>
+    <a class="nav-link" onclick="showPage('exercises')">
+      <i class="fas fa-dumbbell"></i> Exercises
+    </a>
+
+    <div class="nav-section-label">ADMIN</div>
+    <a class="nav-link" onclick="showPage('settings')">
+      <i class="fas fa-sliders"></i> Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="challenge-ring-mini">
+      <div class="ring-label">PROGRESS</div>
+      <div class="ring-circle">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#1a1a26" stroke-width="8"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#e8ff47" stroke-width="8"
+            stroke-dasharray="163.36"
+            stroke-dashoffset="163.36"
+            id="sidebarRingCircle"
+            stroke-linecap="round"/>
+        </svg>
+        <div class="ring-pct" id="sidebarRingPct">0%</div>
+      </div>
+      <div class="ring-label" id="sidebarDaysLabel">DAY 0 / 120</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main content ── -->
+<main class="main-content">
+
+  <!-- ═══════════════════════════════════════════ DASHBOARD ═══ -->
+  <div class="page-section active" id="page-dashboard">
+    <div class="page-header d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h1 class="page-title">DASHBOARD <span id="heroDay">DAY 0</span></h1>
+        <div class="page-subtitle" id="heroDate">Loading...</div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="streak-badge"><i class="fas fa-fire"></i> <span id="streakCount">0</span> DAY STREAK</span>
+        <button class="btn-accent" onclick="showPage('log')"><i class="fas fa-plus me-1"></i>LOG</button>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="--accent-color: var(--accent)">
+          <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-value" id="statCompleted">0</div>
+          <div class="stat-label">DAYS DONE</div>
+          <div class="stat-delta delta-up" id="statCompletedDelta"></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="--accent-color: var(--accent3)">
+          <div class="stat-icon" style="background:rgba(255,71,98,0.1);color:var(--accent3)"><i class="fas fa-circle-xmark"></i></div>
+          <div class="stat-value" id="statMissed">0</div>
+          <div class="stat-label">MISSED</div>
+          <div class="stat-delta delta-down" id="statMissedNote"></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="--accent-color: var(--accent4)">
+          <div class="stat-icon" style="background:rgba(139,111,255,0.1);color:var(--accent4)"><i class="fas fa-bolt"></i></div>
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-label">BEST STREAK</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" style="--accent-color: var(--accent2)">
+          <div class="stat-icon" style="background:rgba(71,255,184,0.1);color:var(--accent2)"><i class="fas fa-percent"></i></div>
+          <div class="stat-value" id="statRate">0%</div>
+          <div class="stat-label">COMPLETION</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <!-- Overall Progress -->
+      <div class="col-md-7">
+        <div class="dash-card h-100">
+          <div class="dash-card-header">
+            <span class="dash-card-title">120-DAY PROGRESS</span>
+            <span class="chip" id="remainingDaysChip">120 days left</span>
+          </div>
+          <div class="dash-card-body">
+            <div class="prog-bar-wrap">
+              <div class="prog-label"><span>Overall Challenge</span><span id="overallPct">0 / 120</span></div>
+              <div class="prog-bar"><div class="prog-bar-fill" id="overallBar" style="width:0%;background:var(--accent)"></div></div>
+            </div>
+            <div class="prog-bar-wrap">
+              <div class="prog-label"><span>Days Completed</span><span id="completedPct">0%</span></div>
+              <div class="prog-bar"><div class="prog-bar-fill" id="completedBar" style="width:0%;background:var(--accent2)"></div></div>
+            </div>
+            <div class="prog-bar-wrap">
+              <div class="prog-label"><span>Current Streak</span><span id="streakPct">0 days</span></div>
+              <div class="prog-bar"><div class="prog-bar-fill" id="streakBar" style="width:0%;background:var(--accent4)"></div></div>
+            </div>
+            <div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
+              <div class="row g-2 text-center">
+                <div class="col-4">
+                  <div class="p-2" style="background:var(--surface2);border-radius:8px">
+                    <div style="font-family:var(--font-display);font-size:1.3rem;color:var(--accent)" id="wkAvg">0</div>
+                    <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted)">WK AVG</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2" style="background:var(--surface2);border-radius:8px">
+                    <div style="font-family:var(--font-display);font-size:1.3rem;color:var(--accent2)" id="monthCompletion">0%</div>
+                    <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted)">THIS MONTH</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2" style="background:var(--surface2);border-radius:8px">
+                    <div style="font-family:var(--font-display);font-size:1.3rem;color:var(--accent4)" id="daysLeft">120</div>
+                    <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--muted)">DAYS LEFT</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly bars -->
+      <div class="col-md-5">
+        <div class="dash-card h-100">
+          <div class="dash-card-header">
+            <span class="dash-card-title">THIS WEEK</span>
+          </div>
+          <div class="dash-card-body">
+            <div class="bar-chart" id="weeklyChart"></div>
+            <div class="d-flex gap-3 mt-3" style="flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--muted)">
+                <div style="width:10px;height:10px;border-radius:2px;background:var(--accent)"></div>Full
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--muted)">
+                <div style="width:10px;height:10px;border-radius:2px;background:var(--accent4)"></div>Partial
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--muted)">
+                <div style="width:10px;height:10px;border-radius:2px;background:var(--surface2)"></div>Rest
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exercise completion today -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-title">TODAY'S EXERCISES</span>
+        <button class="btn-outline" onclick="showPage('log')">Open Log</button>
+      </div>
+      <div class="dash-card-body" id="todayExSummary">
+        <div class="empty-state">
+          <i class="fas fa-dumbbell"></i>
+          No workout logged yet today. Hit LOG to start!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ LOG ═══ -->
+  <div class="page-section" id="page-log">
+    <div class="page-header">
+      <h1 class="page-title">LOG <span>TODAY</span></h1>
+      <div class="page-subtitle" id="logDateLabel"></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-8">
+        <div class="dash-card mb-3">
+          <div class="dash-card-header">
+            <span class="dash-card-title">EXERCISE CHECKLIST</span>
+            <button class="btn-outline" onclick="checkAll()">CHECK ALL</button>
+          </div>
+          <div class="dash-card-body" id="exerciseChecklist"></div>
+        </div>
+
+        <div class="dash-card mb-3">
+          <div class="dash-card-header">
+            <span class="dash-card-title">SESSION NOTES</span>
+          </div>
+          <div class="dash-card-body">
+            <textarea class="form-control-dark" id="sessionNotes" rows="3" placeholder="How did it feel? Any personal bests?"></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-accent" onclick="logWorkout('completed')"><i class="fas fa-check me-1"></i>MARK COMPLETE</button>
+          <button class="btn-outline" onclick="logWorkout('partial')"><i class="fas fa-circle-half-stroke me-1"></i>MARK PARTIAL</button>
+          <button class="btn-outline" style="color:var(--accent3);border-color:var(--accent3)" onclick="logWorkout('missed')"><i class="fas fa-x me-1"></i>MARK REST DAY</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="dash-card mb-3">
+          <div class="dash-card-header"><span class="dash-card-title">TODAY'S SUMMARY</span></div>
+          <div class="dash-card-body text-center">
+            <div style="font-family:var(--font-display);font-size:3.5rem;color:var(--accent)" id="todayCheckCount">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:2px">EXERCISES DONE</div>
+            <div class="divider"></div>
+            <div class="prog-bar-wrap">
+              <div class="prog-label"><span>Completion</span><span id="todayPctLabel">0%</span></div>
+              <div class="prog-bar"><div class="prog-bar-fill" id="todayBar" style="width:0%;background:var(--accent)"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-header"><span class="dash-card-title">STREAK STATUS</span></div>
+          <div class="dash-card-body text-center">
+            <div style="font-size:2.5rem;margin-bottom:8px">🔥</div>
+            <div style="font-family:var(--font-display);font-size:2rem;color:#ffa500" id="logStreakCount">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--muted);letter-spacing:2px">DAY STREAK</div>
+            <div class="divider"></div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted)">Keep it going!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ CALENDAR ═══ -->
+  <div class="page-section" id="page-calendar">
+    <div class="page-header">
+      <h1 class="page-title">CHALLENGE <span>CALENDAR</span></h1>
+      <div class="page-subtitle">120-day overview</div>
+    </div>
+
+    <div class="dash-card mb-3">
+      <div class="dash-card-header">
+        <span class="dash-card-title">LEGEND</span>
+        <button class="btn-outline" onclick="resetChallengePrompt()">Reset Challenge</button>
+      </div>
+      <div class="dash-card-body d-flex flex-wrap gap-3">
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem"><div style="width:16px;height:16px;border-radius:4px;background:rgba(232,255,71,0.15);border:1px solid var(--accent)"></div> Completed</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem"><div style="width:16px;height:16px;border-radius:4px;background:rgba(255,71,98,0.1);border:1px solid var(--accent3)"></div> Missed</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem"><div style="width:16px;height:16px;border-radius:4px;background:rgba(139,111,255,0.1);border:1px solid var(--accent4)"></div> Partial</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem"><div style="width:16px;height:16px;border-radius:4px;border:1px solid var(--accent4)"></div> Today</div>
+      </div>
+    </div>
+
+    <div id="calendarContainer" class="dash-card">
+      <div class="dash-card-body" id="calendarGrid"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ HISTORY ═══ -->
+  <div class="page-section" id="page-history">
+    <div class="page-header">
+      <h1 class="page-title">WORKOUT <span>HISTORY</span></h1>
+      <div class="page-subtitle">Full log of all sessions</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-title">ALL SESSIONS</span>
+        <div class="d-flex gap-2">
+          <select class="form-control-dark" style="width:auto;padding:6px 10px;font-size:0.8rem" id="historyFilter" onchange="renderHistory()">
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+            <option value="partial">Partial</option>
+            <option value="missed">Missed</option>
+          </select>
+        </div>
+      </div>
+      <div class="scrollable">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>DAY</th>
+              <th>DATE</th>
+              <th>STATUS</th>
+              <th>EXERCISES</th>
+              <th>NOTES</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <div id="historyEmpty" class="empty-state" style="display:none">
+          <i class="fas fa-clock-rotate-left"></i>
+          No sessions logged yet.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════ EXERCISES ═══ -->
+  <div class="page-section" id="page-exercises">
+    <div class="page-header d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h1 class="page-title">EXERCISE <span>LIBRARY</span></h1>
+        <div class="page-subtitle">Manage your core exercises</div>
+      </div>
+      <button class="btn-accent" data-bs-toggle="modal" data-bs-target="#addExerciseModal">
+        <i class="fas fa-plus me-1"></i>ADD EXERCISE
+      </button>
+    </div>
+
+    <div class="row g-3" id="exerciseLibrary"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ SETTINGS ═══ -->
+  <div class="page-section" id="page-settings">
+    <div class="page-header">
+      <h1 class="page-title">APP <span>SETTINGS</span></h1>
+      <div class="page-subtitle">Configure your challenge</div>
+    </div>
+
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><span class="dash-card-title">CHALLENGE CONFIG</span></div>
+      <div class="dash-card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label-dark">CHALLENGE START DATE</label>
+            <input type="date" class="form-control-dark" id="startDateInput">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-dark">CHALLENGE NAME</label>
+            <input type="text" class="form-control-dark" id="challengeNameInput" placeholder="120-Day Core Challenge">
+          </div>
+          <div class="col-12">
+            <button class="btn-accent" onclick="saveSettings()">SAVE SETTINGS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card mb-4">
+      <div class="dash-card-header"><span class="dash-card-title">PREFERENCES</span></div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Show Streak Notifications</div>
+            <div class="settings-sub">Get alerts when you hit milestone streaks</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="notifToggle" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Auto-Save Logs</div>
+            <div class="settings-sub">Automatically save progress as you check exercises</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="autoSaveToggle" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header"><span class="dash-card-title">DATA MANAGEMENT</span></div>
+      <div class="dash-card-body d-flex flex-wrap gap-2">
+        <button class="btn-outline" onclick="exportData()"><i class="fas fa-download me-1"></i>EXPORT JSON</button>
+        <button class="btn-outline" onclick="document.getElementById('importFile').click()"><i class="fas fa-upload me-1"></i>IMPORT JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn-outline" style="color:var(--accent3);border-color:var(--accent3)" onclick="clearAllData()"><i class="fas fa-trash me-1"></i>CLEAR ALL</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Add Exercise Modal ── -->
+<div class="modal fade modal-dark" id="addExerciseModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ADD EXERCISE</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label-dark">EXERCISE NAME</label>
+          <input type="text" class="form-control-dark" id="exName" placeholder="e.g. Plank Hold">
+        </div>
+        <div class="mb-3">
+          <label class="form-label-dark">TARGET (REPS/SECONDS)</label>
+          <input type="number" class="form-control-dark" id="exTarget" placeholder="30">
+        </div>
+        <div class="mb-3">
+          <label class="form-label-dark">UNIT</label>
+          <select class="form-control-dark" id="exUnit">
+            <option>reps</option>
+            <option>seconds</option>
+            <option>sets</option>
+            <option>minutes</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label-dark">CATEGORY</label>
+          <select class="form-control-dark" id="exCategory">
+            <option>Core</option>
+            <option>Plank</option>
+            <option>Cardio</option>
+            <option>Stretch</option>
+            <option>Strength</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label-dark">EMOJI ICON</label>
+          <input type="text" class="form-control-dark" id="exEmoji" placeholder="💪" maxlength="2">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-accent" onclick="addExercise()">ADD EXERCISE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Day Detail Modal ── -->
+<div class="modal fade modal-dark" id="dayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="dayModalTitle">DAY 1</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="dayModalBody"></div>
+      <div class="modal-footer" id="dayModalFooter">
+        <button class="btn-outline" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast container ── -->
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+
+// ═══════════════════════════ STATE ═══════════════════════════
+
+const DEFAULT_EXERCISES = [
+  { id:1, name:'Sit Ups',   target:30, unit:'reps', category:'Core', emoji:'🔥' },
+  { id:2, name:'Hip Lifts', target:20, unit:'reps', category:'Core', emoji:'⬆️' },
+  { id:3, name:'Leg Raises',target:20, unit:'reps', category:'Core', emoji:'🦵' },
+];
+
+function load() {
+  return {
+    exercises: JSON.parse(localStorage.getItem('c120_exercises') || JSON.stringify(DEFAULT_EXERCISES)),
+    logs:      JSON.parse(localStorage.getItem('c120_logs') || '{}'),
+    startDate: localStorage.getItem('c120_start') || new Date().toISOString().split('T')[0],
+    name:      localStorage.getItem('c120_name') || '120-Day Core Challenge',
+    nextExId:  parseInt(localStorage.getItem('c120_nextId') || '4'),
+  };
+}
+
+function save(state) {
+  localStorage.setItem('c120_exercises', JSON.stringify(state.exercises));
+  localStorage.setItem('c120_logs', JSON.stringify(state.logs));
+  localStorage.setItem('c120_start', state.startDate);
+  localStorage.setItem('c120_name', state.name);
+  localStorage.setItem('c120_nextId', state.nextExId);
+}
+
+let state = load();
+
+// ─── Today's log draft (in-memory) ───
+let todayDraft = {};  // { exId: actual }
+
+// ═══════════════════════════ UTILS ═══════════════════════════
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function dateToDay(dateStr) {
+  const start = new Date(state.startDate);
+  const d     = new Date(dateStr);
+  return Math.floor((d - start) / 86400000) + 1;
+}
+
+function dayToDate(day) {
+  const d = new Date(state.startDate);
+  d.setDate(d.getDate() + day - 1);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+}
+
+function currentDay() { return dateToDay(today()); }
+
+function calcStreak() {
+  let streak = 0;
+  let d = new Date(today());
+  while (true) {
+    const ds = d.toISOString().split('T')[0];
+    const log = state.logs[ds];
+    if (!log || log.status !== 'completed') break;
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function calcBestStreak() {
+  let best = 0, cur = 0;
+  const start = new Date(state.startDate);
+  for (let i = 0; i < 120; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    if (state.logs[ds]?.status === 'completed') { cur++; best = Math.max(best, cur); }
+    else cur = 0;
+  }
+  return best;
+}
+
+function calcStats() {
+  const start = new Date(state.startDate);
+  let completed = 0, missed = 0, partial = 0, loggedDays = 0;
+
+  for (let i = 0; i < 120; i++) {
+    const d  = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    if (ds > today()) break;
+    loggedDays++;
+    const s = state.logs[ds]?.status;
+    if (s === 'completed') completed++;
+    else if (s === 'missed') missed++;
+    else if (s === 'partial') partial++;
+  }
+
+  const rate = loggedDays > 0 ? Math.round((completed / loggedDays) * 100) : 0;
+  return { completed, missed, partial, loggedDays, rate };
+}
+
+// ═══════════════════════════ NAV ═════════════════════════════
+
+function showPage(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (l.getAttribute('onclick')?.includes("'" + page + "'")) l.classList.add('active');
+  });
+  closeSidebar();
+
+  // Render the page
+  if (page === 'dashboard')  renderDashboard();
+  if (page === 'log')        renderLog();
+  if (page === 'calendar')   renderCalendar();
+  if (page === 'history')    renderHistory();
+  if (page === 'exercises')  renderExerciseLibrary();
+  if (page === 'settings')   renderSettings();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ═══════════════════════════ DASHBOARD ═══════════════════════
+
+function renderDashboard() {
+  const s    = calcStats();
+  const day  = Math.max(0, Math.min(currentDay(), 120));
+  const streak = calcStreak();
+  const best = calcBestStreak();
+  const pct  = Math.round((day / 120) * 100);
+  const t    = today();
+
+  // Header
+  document.getElementById('heroDay').textContent = `DAY ${day}`;
+  document.getElementById('heroDate').textContent = formatDate(t);
+
+  // Streak
+  document.getElementById('streakCount').textContent = streak;
+
+  // Stat cards
+  document.getElementById('statCompleted').textContent = s.completed;
+  document.getElementById('statMissed').textContent = s.missed;
+  document.getElementById('statStreak').textContent = best;
+  document.getElementById('statRate').textContent = s.rate + '%';
+  document.getElementById('statCompletedDelta').textContent = s.partial > 0 ? `+${s.partial} partial` : '';
+  document.getElementById('statMissedNote').textContent = s.missed > 0 ? 'Keep going!' : 'Perfect so far!';
+
+  // Progress bars
+  document.getElementById('overallPct').textContent = `${day} / 120`;
+  document.getElementById('completedPct').textContent = s.rate + '%';
+  document.getElementById('streakPct').textContent = streak + ' days';
+  document.getElementById('overallBar').style.width = pct + '%';
+  document.getElementById('completedBar').style.width = s.rate + '%';
+  document.getElementById('streakBar').style.width = Math.min(100, (streak/120)*100) + '%';
+  document.getElementById('daysLeft').textContent = Math.max(0, 120 - day);
+  document.getElementById('remainingDaysChip').textContent = `${Math.max(0, 120 - day)} days left`;
+
+  // Weekly avg & month
+  const startOfMonth = new Date(t); startOfMonth.setDate(1);
+  let mDone = 0, mTotal = 0;
+  const start = new Date(state.startDate);
+  for (let i = 0; i < 120; i++) {
+    const d = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    if (ds > t) break;
+    if (d >= startOfMonth) {
+      mTotal++;
+      if (state.logs[ds]?.status === 'completed') mDone++;
+    }
+  }
+
+  document.getElementById('wkAvg').textContent = s.loggedDays > 0 ? (s.completed / Math.max(1, Math.ceil(s.loggedDays/7))).toFixed(1) : '0';
+  document.getElementById('monthCompletion').textContent = mTotal > 0 ? Math.round((mDone/mTotal)*100)+'%' : '0%';
+
+  // Sidebar ring
+  const circ = 163.36;
+  document.getElementById('sidebarRingCircle').style.strokeDashoffset = circ - (circ * pct / 100);
+  document.getElementById('sidebarRingPct').textContent = pct + '%';
+  document.getElementById('sidebarDaysLabel').textContent = `DAY ${day} / 120`;
+
+  // Weekly chart
+  renderWeeklyChart();
+
+  // Today's exercises
+  const todayLog = state.logs[t];
+  const sumEl = document.getElementById('todayExSummary');
+  if (!todayLog) {
+    sumEl.innerHTML = `<div class="empty-state"><i class="fas fa-dumbbell"></i>No workout logged yet today. Hit LOG to start!</div>`;
+  } else {
+    const exDone = todayLog.exercises || {};
+    sumEl.innerHTML = state.exercises.map(ex => {
+      const done = exDone[ex.id];
+      return `<div class="exercise-item">
+        <div class="ex-check ${done !== undefined ? 'done' : ''}"><i class="fas ${done !== undefined ? 'fa-check' : 'fa-minus'}"></i></div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.emoji} ${ex.name}</div>
+          <div class="ex-meta">${done !== undefined ? done + ' / ' + ex.target : '—'} ${ex.unit}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderWeeklyChart() {
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const today_d = new Date();
+  const weekStart = new Date(today_d);
+  weekStart.setDate(today_d.getDate() - today_d.getDay());
+
+  const html = days.map((d, i) => {
+    const date = new Date(weekStart); date.setDate(weekStart.getDate() + i);
+    const ds   = date.toISOString().split('T')[0];
+    const log  = state.logs[ds];
+    const isToday = ds === today();
+    const isFuture = date > today_d;
+
+    let cls = '', h = 8;
+    if (!isFuture && log) {
+      if (log.status === 'completed') { cls = 'filled'; h = 100; }
+      else if (log.status === 'partial') { cls = 'partial'; h = 55; }
+      else { h = 20; }
+    } else if (isFuture) { h = 8; }
+    if (isToday) cls = log ? cls : 'today-bar';
+
+    return `<div class="bar-col">
+      <div class="bar ${cls}" style="height:${h}%" title="${ds}"></div>
+      <div class="bar-label">${d[0]}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('weeklyChart').innerHTML = html;
+}
+
+// ═══════════════════════════ LOG ═════════════════════════════
+
+function renderLog() {
+  const t = today();
+  const day = currentDay();
+  document.getElementById('logDateLabel').textContent = `${formatDate(t)} — Day ${day} of 120`;
+  document.getElementById('logStreakCount').textContent = calcStreak();
+
+  const existing = state.logs[t];
+  if (existing?.exercises) todayDraft = { ...existing.exercises };
+
+  const el = document.getElementById('exerciseChecklist');
+  el.innerHTML = state.exercises.map(ex => {
+    const actual = todayDraft[ex.id];
+    return `<div class="exercise-item">
+      <div class="ex-check ${actual !== undefined ? 'done' : ''}" id="check_${ex.id}" onclick="toggleEx(${ex.id})">
+        <i class="fas ${actual !== undefined ? 'fa-check' : 'fa-circle'}"></i>
+      </div>
+      <div class="ex-info">
+        <div class="ex-name">${ex.emoji} ${ex.name}</div>
+        <div class="ex-meta">Target: ${ex.target} ${ex.unit}</div>
+      </div>
+      <input class="ex-input" type="number" id="input_${ex.id}"
+        value="${actual !== undefined ? actual : ex.target}"
+        placeholder="${ex.target}"
+        onchange="updateExActual(${ex.id}, this.value)"
+        min="0">
+    </div>`;
+  }).join('');
+
+  if (existing?.notes) document.getElementById('sessionNotes').value = existing.notes;
+  updateLogSummary();
+}
+
+function toggleEx(id) {
+  if (todayDraft[id] !== undefined) {
+    delete todayDraft[id];
+    document.getElementById('check_' + id).className = 'ex-check';
+    document.getElementById('check_' + id).innerHTML = '<i class="fas fa-circle"></i>';
+  } else {
+    const val = parseInt(document.getElementById('input_' + id)?.value) || state.exercises.find(e => e.id === id)?.target;
+    todayDraft[id] = val;
+    document.getElementById('check_' + id).className = 'ex-check done';
+    document.getElementById('check_' + id).innerHTML = '<i class="fas fa-check"></i>';
+  }
+  updateLogSummary();
+}
+
+function updateExActual(id, val) {
+  if (todayDraft[id] !== undefined) todayDraft[id] = parseInt(val);
+}
+
+function updateLogSummary() {
+  const done = Object.keys(todayDraft).length;
+  const total = state.exercises.length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('todayCheckCount').textContent = done;
+  document.getElementById('todayPctLabel').textContent = pct + '%';
+  document.getElementById('todayBar').style.width = pct + '%';
+}
+
+function checkAll() {
+  state.exercises.forEach(ex => {
+    todayDraft[ex.id] = parseInt(document.getElementById('input_' + ex.id)?.value) || ex.target;
+    const chk = document.getElementById('check_' + ex.id);
+    if (chk) { chk.className = 'ex-check done'; chk.innerHTML = '<i class="fas fa-check"></i>'; }
+  });
+  updateLogSummary();
+}
+
+function logWorkout(status) {
+  const t = today();
+  const notes = document.getElementById('sessionNotes').value;
+  state.logs[t] = { status, exercises: { ...todayDraft }, notes, ts: Date.now() };
+  save(state);
+  toast(`Day ${currentDay()} logged as ${status}!`, 'success');
+  renderLog();
+
+  const s = calcStreak();
+  if ([7, 14, 21, 30, 60].includes(s)) toast(`🔥 ${s}-day streak! Amazing!`, 'success');
+}
+
+// ═══════════════════════════ CALENDAR ════════════════════════
+
+function renderCalendar() {
+  const container = document.getElementById('calendarGrid');
+  const t = today();
+  const dayNums = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const start = new Date(state.startDate);
+
+  let html = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px">';
+  dayNums.forEach(d => html += `<div class="cal-day-label">${d}</div>`);
+  html += '</div>';
+
+  html += '<div class="calendar-grid">';
+  const startDow = start.getDay();
+  for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let day = 1; day <= 120; day++) {
+    const d = new Date(start); d.setDate(d.getDate() + day - 1);
+    const ds = d.toISOString().split('T')[0];
+    const log = state.logs[ds];
+    const isToday = ds === t;
+    const isFuture = ds > t;
+
+    let cls = '';
+    if (isToday) cls = 'today';
+    else if (isFuture) cls = 'future';
+    else if (log?.status === 'completed') cls = 'completed';
+    else if (log?.status === 'missed') cls = 'missed';
+    else if (log?.status === 'partial') cls = 'partial';
+
+    const click = !isFuture ? `onclick="showDayDetail(${day}, '${ds}')"` : '';
+    html += `<div class="cal-day ${cls}" ${click} title="Day ${day} — ${ds}">${day}</div>`;
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// Track which day is open in modal
+let _modalDay = null, _modalDs = null;
+
+function showDayDetail(day, ds) {
+  _modalDay = day;
+  _modalDs  = ds;
+  renderDayModal(false);
+  const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('dayModal'));
+  m.show();
+}
+
+function renderDayModal(editMode) {
+  const day = _modalDay, ds = _modalDs;
+  const log = state.logs[ds];
+  document.getElementById('dayModalTitle').textContent = `DAY ${day} — ${formatDate(ds)}`;
+
+  const footer = document.getElementById('dayModalFooter');
+
+  if (editMode) {
+    // ── EDIT / LOG FORM ──
+    const draft = log?.exercises || {};
+    const notes = log?.notes || '';
+    const status = log?.status || 'completed';
+
+    let exRows = state.exercises.map(ex => {
+      const val = draft[ex.id] !== undefined ? draft[ex.id] : ex.target;
+      return `<div class="exercise-item">
+        <div class="ex-check ${draft[ex.id] !== undefined ? 'done' : ''}" id="pdcheck_${ex.id}" onclick="togglePdEx(${ex.id})">
+          <i class="fas ${draft[ex.id] !== undefined ? 'fa-check' : 'fa-circle'}"></i>
+        </div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.emoji} ${ex.name}</div>
+          <div class="ex-meta">Target: ${ex.target} ${ex.unit}</div>
+        </div>
+        <input class="ex-input" type="number" id="pdinput_${ex.id}" value="${val}" min="0">
+      </div>`;
+    }).join('');
+
+    document.getElementById('dayModalBody').innerHTML = `
+      <div class="mb-3">
+        <label class="form-label-dark">STATUS</label>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="pd-status-btn btn-accent" data-s="completed" onclick="setPdStatus('completed')" style="opacity:${status==='completed'?1:0.4}"><i class="fas fa-check me-1"></i>COMPLETE</button>
+          <button class="pd-status-btn btn-outline" data-s="partial" onclick="setPdStatus('partial')" style="border-color:var(--accent4);color:${status==='partial'?'var(--accent4)':'var(--muted)'};opacity:${status==='partial'?1:0.6}"><i class="fas fa-circle-half-stroke me-1"></i>PARTIAL</button>
+          <button class="pd-status-btn btn-outline" data-s="missed" onclick="setPdStatus('missed')" style="border-color:var(--accent3);color:${status==='missed'?'var(--accent3)':'var(--muted)'};opacity:${status==='missed'?1:0.6}"><i class="fas fa-x me-1"></i>REST DAY</button>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label-dark">EXERCISES <span style="color:var(--muted)">(check what you completed)</span></label>
+        ${exRows}
+      </div>
+      <div>
+        <label class="form-label-dark">NOTES</label>
+        <textarea class="form-control-dark" id="pdNotes" rows="2" placeholder="How did it go?">${notes}</textarea>
+      </div>`;
+
+    footer.innerHTML = `
+      <button class="btn-outline" onclick="renderDayModal(false)">CANCEL</button>
+      <button class="btn-outline" style="color:var(--accent3);border-color:var(--accent3)" onclick="deleteDayLog()"><i class="fas fa-trash me-1"></i>CLEAR DAY</button>
+      <button class="btn-accent" onclick="savePastDay()"><i class="fas fa-save me-1"></i>SAVE DAY</button>`;
+
+    // Store working status
+    window._pdStatus = status;
+    window._pdDraft  = Object.assign({}, draft);
+
+  } else {
+    // ── VIEW MODE ──
+    if (!log) {
+      document.getElementById('dayModalBody').innerHTML = `
+        <div style="text-align:center;padding:24px 0">
+          <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:0">No workout logged for this day.</p>
+        </div>`;
+      footer.innerHTML = `
+        <button class="btn-outline" data-bs-dismiss="modal">Close</button>
+        <button class="btn-accent" onclick="renderDayModal(true)"><i class="fas fa-plus me-1"></i>LOG THIS DAY</button>`;
+    } else {
+      const statusColor = log.status === 'completed' ? 'var(--accent)' : log.status === 'missed' ? 'var(--accent3)' : 'var(--accent4)';
+      let body = `<div class="mb-3 d-flex align-items-center justify-content-between">
+        <span class="status-badge badge-${log.status}" style="font-size:0.85rem;padding:6px 16px">${log.status.toUpperCase()}</span>
+      </div>`;
+
+      if (log.exercises && Object.keys(log.exercises).length > 0) {
+        body += '<div class="mb-3">';
+        state.exercises.forEach(ex => {
+          const val = log.exercises[ex.id];
+          if (val !== undefined) {
+            const pct = Math.round((val / ex.target) * 100);
+            body += `<div class="prog-bar-wrap"><div class="prog-label"><span>${ex.emoji} ${ex.name}</span><span>${val} / ${ex.target} ${ex.unit}</span></div>
+              <div class="prog-bar"><div class="prog-bar-fill" style="width:${Math.min(100,pct)}%;background:${statusColor}"></div></div></div>`;
+          }
+        });
+        body += '</div>';
+      }
+
+      if (log.notes) body += `<div style="background:var(--surface2);border-radius:8px;padding:12px;font-size:0.85rem;color:var(--muted)">${log.notes}</div>`;
+
+      document.getElementById('dayModalBody').innerHTML = body;
+      footer.innerHTML = `
+        <button class="btn-outline" data-bs-dismiss="modal">Close</button>
+        <button class="btn-accent" onclick="renderDayModal(true)"><i class="fas fa-pen me-1"></i>EDIT LOG</button>`;
+    }
+  }
+}
+
+function setPdStatus(s) {
+  window._pdStatus = s;
+  // Update button styles
+  document.querySelectorAll('.pd-status-btn').forEach(b => {
+    const bs = b.dataset.s;
+    if (bs === s) {
+      b.style.opacity = '1';
+      if (bs === 'completed') { b.className = 'pd-status-btn btn-accent'; }
+      else if (bs === 'partial') { b.style.color = 'var(--accent4)'; }
+      else { b.style.color = 'var(--accent3)'; }
+    } else {
+      b.style.opacity = '0.4';
+      if (bs !== 'completed') b.style.color = 'var(--muted)';
+    }
+  });
+}
+
+function togglePdEx(id) {
+  if (window._pdDraft[id] !== undefined) {
+    delete window._pdDraft[id];
+    document.getElementById('pdcheck_' + id).className = 'ex-check';
+    document.getElementById('pdcheck_' + id).innerHTML = '<i class="fas fa-circle"></i>';
+  } else {
+    const val = parseInt(document.getElementById('pdinput_' + id)?.value) || state.exercises.find(e=>e.id===id)?.target;
+    window._pdDraft[id] = val;
+    document.getElementById('pdcheck_' + id).className = 'ex-check done';
+    document.getElementById('pdcheck_' + id).innerHTML = '<i class="fas fa-check"></i>';
+  }
+}
+
+function savePastDay() {
+  const ds     = _modalDs;
+  const status = window._pdStatus || 'completed';
+  const notes  = document.getElementById('pdNotes')?.value || '';
+
+  // Sync actual input values into draft
+  state.exercises.forEach(ex => {
+    const inp = document.getElementById('pdinput_' + ex.id);
+    if (inp && window._pdDraft[ex.id] !== undefined) {
+      window._pdDraft[ex.id] = parseInt(inp.value) || ex.target;
+    }
+  });
+
+  state.logs[ds] = { status, exercises: { ...window._pdDraft }, notes, ts: Date.now() };
+  save(state);
+  toast(`Day ${_modalDay} saved as ${status}!`, 'success');
+  bootstrap.Modal.getInstance(document.getElementById('dayModal'))?.hide();
+  renderCalendar();
+  renderDashboard();
+}
+
+function deleteDayLog() {
+  if (!confirm('Clear this day\'s log?')) return;
+  delete state.logs[_modalDs];
+  save(state);
+  toast('Day log cleared', 'error');
+  bootstrap.Modal.getInstance(document.getElementById('dayModal'))?.hide();
+  renderCalendar();
+  renderDashboard();
+}
+
+function resetChallengePrompt() {
+  if (confirm('Reset the entire 120-day challenge? This will erase ALL logs!')) {
+    state.logs = {};
+    state.startDate = today();
+    save(state);
+    toast('Challenge reset!', 'error');
+    renderCalendar();
+  }
+}
+
+// ═══════════════════════════ HISTORY ════════════════════════
+
+function renderHistory() {
+  const filter = document.getElementById('historyFilter')?.value || 'all';
+  const tbody  = document.getElementById('historyBody');
+  const start  = new Date(state.startDate);
+
+  const rows = [];
+  for (let i = 119; i >= 0; i--) {
+    const d  = new Date(start); d.setDate(d.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    if (ds > today()) continue;
+    const log = state.logs[ds];
+    if (!log) continue;
+    if (filter !== 'all' && log.status !== filter) continue;
+    rows.push({ day: i+1, ds, log });
+  }
+
+  document.getElementById('historyEmpty').style.display = rows.length === 0 ? '' : 'none';
+
+  tbody.innerHTML = rows.map(({ day, ds, log }) => {
+    const done = log.exercises ? Object.keys(log.exercises).length : 0;
+    return `<tr>
+      <td style="font-family:var(--font-mono);color:var(--accent)">${day}</td>
+      <td>${formatDate(ds)}</td>
+      <td><span class="status-badge badge-${log.status}">${log.status.toUpperCase()}</span></td>
+      <td style="font-family:var(--font-mono);font-size:0.8rem">${done} / ${state.exercises.length}</td>
+      <td style="color:var(--muted);font-size:0.8rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${log.notes || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════ EXERCISES ═══════════════════════
+
+function renderExerciseLibrary() {
+  const el = document.getElementById('exerciseLibrary');
+  if (state.exercises.length === 0) {
+    el.innerHTML = `<div class="col-12"><div class="empty-state"><i class="fas fa-dumbbell"></i>No exercises yet. Add your first one!</div></div>`;
+    return;
+  }
+
+  el.innerHTML = state.exercises.map(ex => `
+    <div class="col-md-6 col-lg-4">
+      <div class="dash-card" id="excard_${ex.id}">
+        <div class="dash-card-body">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div style="font-size:2rem">${ex.emoji}</div>
+            <div style="flex:1">
+              <div style="font-weight:600">${ex.name}</div>
+              <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--muted)">${ex.category}</div>
+            </div>
+            <div class="d-flex gap-1">
+              <button class="btn-outline" style="padding:6px 10px" onclick="toggleEditEx(${ex.id})" title="Edit">
+                <i class="fas fa-pen fa-xs"></i>
+              </button>
+              <button class="btn-outline" style="padding:6px 10px;color:var(--accent3);border-color:var(--accent3)" onclick="deleteExercise(${ex.id})" title="Delete">
+                <i class="fas fa-trash fa-xs"></i>
+              </button>
+            </div>
+          </div>
+          <div id="exview_${ex.id}" style="background:var(--surface2);border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--muted)">TARGET</span>
+            <span style="font-family:var(--font-display);font-size:1.4rem;color:var(--accent)">${ex.target} <span style="font-size:0.8rem;color:var(--muted)">${ex.unit}</span></span>
+          </div>
+          <div id="exedit_${ex.id}" style="display:none">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label-dark">NAME</label>
+                <input class="form-control-dark" id="edit_name_${ex.id}" value="${ex.name}">
+              </div>
+              <div class="col-6">
+                <label class="form-label-dark">EMOJI</label>
+                <input class="form-control-dark" id="edit_emoji_${ex.id}" value="${ex.emoji}" maxlength="2">
+              </div>
+              <div class="col-4">
+                <label class="form-label-dark">TARGET</label>
+                <input class="form-control-dark" type="number" id="edit_target_${ex.id}" value="${ex.target}" min="1">
+              </div>
+              <div class="col-4">
+                <label class="form-label-dark">UNIT</label>
+                <select class="form-control-dark" id="edit_unit_${ex.id}">
+                  <option ${ex.unit==="reps"?"selected":""}>reps</option>
+                  <option ${ex.unit==="seconds"?"selected":""}>seconds</option>
+                  <option ${ex.unit==="sets"?"selected":""}>sets</option>
+                  <option ${ex.unit==="minutes"?"selected":""}>minutes</option>
+                </select>
+              </div>
+              <div class="col-4">
+                <label class="form-label-dark">CATEGORY</label>
+                <select class="form-control-dark" id="edit_cat_${ex.id}">
+                  <option ${ex.category==="Core"?"selected":""}>Core</option>
+                  <option ${ex.category==="Plank"?"selected":""}>Plank</option>
+                  <option ${ex.category==="Cardio"?"selected":""}>Cardio</option>
+                  <option ${ex.category==="Stretch"?"selected":""}>Stretch</option>
+                  <option ${ex.category==="Strength"?"selected":""}>Strength</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex gap-2 mt-1">
+                <button class="btn-accent" style="flex:1" onclick="saveEditEx(${ex.id})">SAVE</button>
+                <button class="btn-outline" onclick="toggleEditEx(${ex.id})">CANCEL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleEditEx(id) {
+  const view = document.getElementById('exview_' + id);
+  const edit = document.getElementById('exedit_' + id);
+  const isEditing = edit.style.display !== 'none';
+  view.style.display = isEditing ? 'flex' : 'none';
+  edit.style.display = isEditing ? 'none' : 'block';
+}
+
+function saveEditEx(id) {
+  const name   = document.getElementById('edit_name_' + id).value.trim();
+  const emoji  = document.getElementById('edit_emoji_' + id).value || '💪';
+  const target = parseInt(document.getElementById('edit_target_' + id).value);
+  const unit   = document.getElementById('edit_unit_' + id).value;
+  const cat    = document.getElementById('edit_cat_' + id).value;
+  if (!name || !target) { toast('Name and target are required', 'error'); return; }
+  const ex = state.exercises.find(e => e.id === id);
+  if (ex) { ex.name = name; ex.emoji = emoji; ex.target = target; ex.unit = unit; ex.category = cat; }
+  save(state);
+  toast('Exercise updated!', 'success');
+  renderExerciseLibrary();
+}
+
+function addExercise() {
+  const name  = document.getElementById('exName').value.trim();
+  const target= parseInt(document.getElementById('exTarget').value);
+  const unit  = document.getElementById('exUnit').value;
+  const cat   = document.getElementById('exCategory').value;
+  const emoji = document.getElementById('exEmoji').value || '💪';
+
+  if (!name || !target) { toast('Please fill in name and target', 'error'); return; }
+
+  state.exercises.push({ id: state.nextExId++, name, target, unit, category: cat, emoji });
+  save(state);
+  bootstrap.Modal.getInstance(document.getElementById('addExerciseModal'))?.hide();
+  toast('Exercise added!', 'success');
+  renderExerciseLibrary();
+
+  ['exName','exTarget','exEmoji'].forEach(id => document.getElementById(id).value = '');
+}
+
+function deleteExercise(id) {
+  if (!confirm('Remove this exercise?')) return;
+  state.exercises = state.exercises.filter(e => e.id !== id);
+  save(state);
+  toast('Exercise removed', 'error');
+  renderExerciseLibrary();
+}
+
+// ═══════════════════════════ SETTINGS ════════════════════════
+
+function renderSettings() {
+  document.getElementById('startDateInput').value = state.startDate;
+  document.getElementById('challengeNameInput').value = state.name;
+}
+
+function saveSettings() {
+  state.startDate = document.getElementById('startDateInput').value || state.startDate;
+  state.name      = document.getElementById('challengeNameInput').value || state.name;
+  save(state);
+  toast('Settings saved!', 'success');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify({ exercises: state.exercises, logs: state.logs, startDate: state.startDate, name: state.name }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'core120_data.json';
+  a.click();
+  toast('Data exported!', 'success');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.exercises) state.exercises = d.exercises;
+      if (d.logs) state.logs = d.logs;
+      if (d.startDate) state.startDate = d.startDate;
+      if (d.name) state.name = d.name;
+      save(state);
+      toast('Data imported successfully!', 'success');
+    } catch { toast('Invalid JSON file', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('⚠️ This will DELETE ALL your logs and reset everything. Are you sure?')) return;
+  localStorage.clear();
+  state = load();
+  toast('All data cleared', 'error');
+  renderDashboard();
+}
+
+// ═══════════════════════════ TOAST ═══════════════════════════
+
+function toast(msg, type = 'default') {
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-info-circle'} me-2"></i>${msg}`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ═══════════════════════════ INIT ════════════════════════════
+
+renderDashboard();
+</script>
+</body>
+</html>
